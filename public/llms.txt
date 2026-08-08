@@ -1,0 +1,12 @@
+# learning-cnn
+> 中文交互式 CNN（卷积神经网络）教程：课程 + 可视化 Demo + 测验 + 进度 + 结业
+
+- 首页: /
+- 课程: /lesson/:slug
+- 卷积沙盒: /playground
+- 尺寸工坊: /studio
+- 文档地图: /docs
+- 速查表: /cheatsheet
+- 学习中心: /hub
+
+主路径: 基础 → 结构 → 经典网络 → 训练 → 工程化 → 面试
