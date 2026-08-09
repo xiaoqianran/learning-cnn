@@ -28,16 +28,19 @@ export const LESSON_SLUGS = [
   "feature-viz",
   "interview",
   "cs231n-map",
-  "conv-math"
+  "conv-math",
+  "backprop-conv",
+  "shape-drills",
+  "cifar-recipe"
 ] as const;
 
 export type LessonSlug = (typeof LESSON_SLUGS)[number];
 
-export const LESSON_COUNT = 29 as const;
+export const LESSON_COUNT = 32 as const;
 
 export const MANIFEST_META = {
-  total: 29,
-  courseApprox: 29,
+  total: 32,
+  courseApprox: 32,
   referenceApprox: 2,
-  generatedAt: "2026-08-08T20:16:43.184Z",
+  generatedAt: "2026-08-09T06:19:31.150Z",
 } as const;

@@ -206,14 +206,23 @@ function ConvolutionDemo({ showFilters }: { showFilters?: boolean }) {
   const kernel = KERNELS[kernelName] ?? KERNELS.edge!;
   const out = useMemo(() => conv2d(SAMPLE, kernel, 0, 1), [kernel]);
 
-  const patchSum = useMemo(() => {
+  const { patchSum, products, terms } = useMemo(() => {
     let s = 0;
+    const products: number[][] = [];
+    const terms: string[] = [];
     for (let u = 0; u < 3; u++) {
+      const row: number[] = [];
       for (let v = 0; v < 3; v++) {
-        s += SAMPLE[pos.r + u]![pos.c + v]! * kernel[u]![v]!;
+        const a = SAMPLE[pos.r + u]![pos.c + v]!;
+        const b = kernel[u]![v]!;
+        const p = a * b;
+        row.push(p);
+        s += p;
+        terms.push(`${a}×${Number.isInteger(b) ? b : b.toFixed(2)}`);
       }
+      products.push(row);
     }
-    return s;
+    return { patchSum: s, products, terms };
   }, [pos, kernel]);
 
   return (
@@ -238,7 +247,8 @@ function ConvolutionDemo({ showFilters }: { showFilters?: boolean }) {
       <div className="flex flex-wrap items-start gap-6">
         <Grid data={SAMPLE} label="输入 7×7" highlight={{ r: pos.r, c: pos.c, h: 3, w: 3 }} />
         <Grid data={kernel} label="核 3×3" cell={28} />
-        <Grid data={out} label="输出" />
+        <Grid data={products} label="逐元素乘积 patch⊙K" cell={28} />
+        <Grid data={out} label="完整输出" />
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-xs text-muted">窗口位置</span>
@@ -273,6 +283,16 @@ function ConvolutionDemo({ showFilters }: { showFilters?: boolean }) {
         <span className="font-mono text-xs text-fg">
           ({pos.r},{pos.c}) → 响应 {patchSum.toFixed(2)}
         </span>
+      </div>
+      <div className="rounded-lg border border-border bg-bg px-3 py-2.5 font-mono text-[11px] leading-relaxed text-muted sm:text-xs">
+        <p className="text-[10px] font-medium uppercase tracking-wider text-primary">逐步计算</p>
+        <p className="mt-1 text-fg">
+          Σ = {terms.join(" + ")} ={" "}
+          <span className="font-semibold text-primary">{patchSum.toFixed(2)}</span>
+        </p>
+        <p className="mt-1 text-subtle">
+          输出 Y[{pos.r},{pos.c}] 等于高亮 3×3 patch 与核的点积。拖动窗口对比边缘处与平坦处的响应差异。
+        </p>
       </div>
     </div>
   );
@@ -683,6 +703,10 @@ function ChallengeDemo() {
     { in: 32, k: 3, p: 0, s: 1, out: 30 },
     { in: 28, k: 5, p: 0, s: 1, out: 24 },
     { in: 64, k: 3, p: 1, s: 2, out: 32 },
+    { in: 224, k: 7, p: 3, s: 2, out: 112 },
+    { in: 56, k: 3, p: 1, s: 2, out: 28 },
+    { in: 8, k: 3, p: 1, s: 2, out: 4 },
+    { in: 13, k: 3, p: 0, s: 2, out: 6 },
   ];
   const [idx, setIdx] = useState(0);
   const [guess, setGuess] = useState("");
